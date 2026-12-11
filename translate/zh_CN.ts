@@ -444,6 +444,26 @@ Polygons</source>
         <translation>为选中的形状添加或修改文字注释</translation>
     </message>
     <message>
+        <location filename="../app.py" line="629"/>
+        <source>Show Text</source>
+        <translation>显示文字</translation>
+    </message>
+    <message>
+        <location filename="../app.py" line="633"/>
+        <source>Show or hide the text annotation drawn on shapes</source>
+        <translation>显示或隐藏画布上框的文字注释</translation>
+    </message>
+    <message>
+        <location filename="../app.py" line="631"/>
+        <source>Show Bbox ID</source>
+        <translation>显示框 ID</translation>
+    </message>
+    <message>
+        <location filename="../app.py" line="635"/>
+        <source>Show or hide the shape ID drawn on bounding boxes</source>
+        <translation>显示或隐藏画布上框的 ID</translation>
+    </message>
+    <message>
         <location filename="../app.py" line="1262"/>
         <source>Edit Text</source>
         <translation>编辑文字</translation>

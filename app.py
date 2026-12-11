@@ -623,6 +623,31 @@ class MainWindow(QtWidgets.QMainWindow):
             enabled=False,
         )
 
+        ## 用户 2026-12-11：要一个显示/隐藏文字注释的开关，放在画布右键菜单和 Edit 菜单，可勾选，带快捷键
+        ## 用户 2026-12-11：Show Text 要放在 Show Bbox ID 下面——原先没有 Show Bbox ID，按同一套开关模式补上
+        ## ZCode 2026-12-11：Show Text 快捷键取 Ctrl+Shift+T（Ctrl+T 已是 Edit Text）；菜单文字不带 & 助记符，避免和 Edit Text 的 &T 撞
+        ## ZCode 2026-12-11：Show Bbox ID 用户没要求快捷键，留空（以后要加在 default_config.yaml 的 shortcuts 里）
+        showBboxId = action(
+            self.tr("Show Bbox ID"),
+            self.toggleShowBboxId,
+            None,
+            "eye",
+            self.tr("Show or hide the shape ID drawn on bounding boxes"),
+            checkable=True,
+            enabled=True,
+            checked=True,
+        )
+        showText = action(
+            self.tr("Show Text"),
+            self.toggleShowText,
+            shortcuts["show_text"],
+            "eye",
+            self.tr("Show or hide the text annotation drawn on shapes"),
+            checkable=True,
+            enabled=True,
+            checked=True,
+        )
+
         fill_drawing = action(
             self.tr("Fill Drawing Polygon"),
             self.canvas.setFillDrawing,
@@ -655,6 +680,8 @@ class MainWindow(QtWidgets.QMainWindow):
             delete=delete,
             edit=edit,
             editText=editText,
+            showBboxId=showBboxId,
+            showText=showText,
             duplicate=duplicate,
             copy=copy,
             paste=paste,
@@ -699,6 +726,9 @@ class MainWindow(QtWidgets.QMainWindow):
                 removePoint,
                 None,
                 toggle_keep_prev_mode,
+                None,
+                showBboxId,
+                showText,
             ),
             # menu shown at right click
             menu=(
@@ -722,6 +752,9 @@ class MainWindow(QtWidgets.QMainWindow):
                 removePoint,
                 None,
                 copyImage,
+                None,
+                showBboxId,
+                showText,
             ),
             onLoadActive=(
                 close,
@@ -1270,6 +1303,32 @@ class MainWindow(QtWidgets.QMainWindow):
             shape.other_data.pop("text", None)
         self.setLabelListItemText(items[0], shape)
         self.setDirty()
+
+    def toggleShowText(self, checked):
+        """显示/隐藏画布上框的文字注释（shape.other_data["text"]）。
+
+        由 Show Text 动作（画布右键菜单 / Edit 菜单 / 快捷键）触发。
+
+        Args:
+            checked: QAction 的勾选状态（triggered 信号传入）；True 显示，False 隐藏。
+        Returns:
+            None。开关只存在内存里（canvas.show_text），不写配置文件，切换图片不重置。
+        """
+        self.canvas.show_text = bool(checked)
+        self.canvas.update()
+
+    def toggleShowBboxId(self, checked):
+        """显示/隐藏画布上框的 ID（红色，框左上角上方）。
+
+        由 Show Bbox ID 动作（画布右键菜单 / Edit 菜单）触发。
+
+        Args:
+            checked: QAction 的勾选状态（triggered 信号传入）；True 显示，False 隐藏。
+        Returns:
+            None。开关只存在内存里（canvas.show_bbox_id），不写配置文件，切换图片不重置。
+        """
+        self.canvas.show_bbox_id = bool(checked)
+        self.canvas.update()
 
     def fileSearchChanged(self):
         self.importDirImages(

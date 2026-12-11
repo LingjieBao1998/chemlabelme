@@ -88,6 +88,14 @@ class Canvas(QtWidgets.QWidget):
         self.visible = {}
         self._hideBackround = False
         self.hideBackround = False
+        # 是否在框上绘制文字注释（shape.other_data["text"]，Edit Text / Ctrl+T 填写）
+        ## 用户 2026-12-11：要一个显示/隐藏文字注释的开关（画布右键菜单 + Edit 菜单，可勾选，带快捷键），默认显示
+        ## ZCode 2026-12-11：只存内存、不随文件切换/resetState 重置——属于视图偏好；由 app.py 的 Show Text 动作改写
+        self.show_text = True
+        # 是否在框上绘制 ID（红色，框左上角上方）
+        ## 用户 2026-12-11：Show Text 菜单项要放在 Show Bbox ID 下面——原先没有这个动作，按同一套开关模式补上
+        ## ZCode 2026-12-11：与 show_text 同样只存内存、默认显示；由 app.py 的 Show Bbox ID 动作改写
+        self.show_bbox_id = True
         self.hShape = None
         self.prevhShape = None
         self.hVertex = None
@@ -827,10 +835,24 @@ class Canvas(QtWidgets.QWidget):
                 p.setPen(QtGui.QColor(0, 255, 0))  # 设置框的颜色为绿色
                 p.drawRect(int(x1), int(y1), int(x2 - x1), int(y2 - y1))
                 # 显示框的 ID
-                if hasattr(shape, 'shape_id'):
+                ## 用户 2026-12-11：Show Bbox ID 开关关闭（canvas.show_bbox_id=False）时不画
+                if self.show_bbox_id and hasattr(shape, 'shape_id'):
                     p.setPen(QtGui.QColor(255, 0, 0))  # 设置文本颜色为红色
                     p.setFont(QtGui.QFont("Arial", 30))  # 设置字体
                     p.drawText(int(x1), int(y1) - 20, str(shape.shape_id))  # 在框的左上角显示 ID
+                else:
+                    pass  # 开关关闭，不绘制 ID
+                # 显示框的文字注释（Edit Text / Ctrl+T 填写的 shape.other_data["text"]）
+                ## 用户 2026-12-07：text 字段不存在或为空时直接跳过，不显示
+                ## 用户 2026-12-11：Show Text 开关关闭（canvas.show_text=False）时整体不画
+                shape_text = (shape.other_data or {}).get("text")
+                if self.show_text and shape_text:
+                    p.setPen(QtGui.QColor(0, 0, 255))  # 蓝色，与红色 ID 区分
+                    p.setFont(QtGui.QFont("Arial", 30))  # 与 ID 同字号
+                    # 画在 ID 下方、框内左上角（基线在框顶下方 40px，避免和框线/ID 重叠）
+                    p.drawText(int(x1), int(y1) + 40, str(shape_text))
+                else:
+                    pass  # 无文字注释，不绘制
 
         # draw crosshair
         if (

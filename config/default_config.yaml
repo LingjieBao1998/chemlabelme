@@ -117,6 +117,8 @@ shortcuts:
   add_point_to_edge: Ctrl+Shift+P
   edit_label: Ctrl+E
   edit_text: Ctrl+T
+  ## ZCode 2026-12-11：显示/隐藏文字注释的开关；Ctrl+T 已被 edit_text 占用，故用 Ctrl+Shift+T
+  show_text: Ctrl+Shift+T
   toggle_keep_prev_mode: Ctrl+P
   remove_selected_point: [Meta+H, Backspace]
 
